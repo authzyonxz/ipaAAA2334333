@@ -1,0 +1,24 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>task-77 — antes × depois</title>
+<style>
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:#050505; color:#fff; font-family:"Segoe UI",-apple-system,system-ui,sans-serif; }
+  .wrap { width:1440px; padding:26px 30px 24px; }
+  .head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1px solid rgba(255,255,255,.12); padding-bottom:14px; margin-bottom:16px; }
+  .kicker { font-size:11px; letter-spacing:2.2px; color:rgba(255,255,255,.46); text-transform:uppercase; margin-bottom:5px; }
+  .title { font-size:24px; font-weight:700; letter-spacing:5.5px; }
+  .meta { font-family:ui-monospace,Consolas,monospace; font-size:10.5px; color:rgba(255,255,255,.46); text-align:right; line-height:1.7; }
+  h2 { font-size:11.5px; letter-spacing:2px; color:rgba(255,255,255,.62); font-weight:600; margin:18px 0 8px; }
+  .row { display:flex; gap:12px; }
+  .cell { width:214px; }
+  .cell img { display:block; width:214px; height:auto; border-radius:18px; border:1px solid rgba(255,255,255,.10); }
+  .cap { font-size:10px; color:rgba(255,255,255,.52); margin-top:6px; text-align:center; line-height:1.4; }
+  .foot { display:flex; justify-content:space-between; margin-top:16px; font-family:ui-monospace,Consolas,monospace; font-size:10px; color:rgba(255,255,255,.4); }
+</style></head><body><div class="wrap">
+  <div class="head"><div><div class="kicker">EXTERNAL IOS · task-77 · 1.2.6 (21)</div><div class="title">ACESSO &amp; FUNÇÃO — ANTES × DEPOIS</div></div>
+  <div class="meta">antes: cartão modal 326 pt, medalhão tracejado, X, FECHAR obrigatório<br>depois: notificação in-app no topo (366 pt, raio 24), sem scrim, auto-dismiss ~3,2 s<br>1 notificação visível · tap/swipe dispensa · Reduce Motion respeitado</div></div>
+  <h2>ANTES — 1.2.4 (build 20) · cartões modais full-screen</h2>
+  <div class="row"><div class="cell"><img src="../Mockups/ex-access-liberar-iphone.png"><div class="cap">LIBERAR ACESSO</div></div><div class="cell"><img src="../Mockups/ex-access-ativando-iphone.png"><div class="cap">ATIVANDO ACESSO</div></div><div class="cell"><img src="../Mockups/ex-access-ativado-iphone.png"><div class="cap">ACESSO ATIVADO</div></div><div class="cell"><img src="../Mockups/ex-access-falha-iphone.png"><div class="cap">NÃO FOI POSSÍVEL ATIVAR</div></div><div class="cell"><img src="../Mockups/ex-modal-injetado-iphone.png"><div class="cap">INJETADO COM SUCESSO</div></div><div class="cell"><img src="../Mockups/ex-modal-desativado-iphone.png"><div class="cap">DESATIVADO COM SUCESSO</div></div></div>
+  <h2>DEPOIS — 1.2.6 (build 21) · notificações no topo da Home</h2>
+  <div class="row"><div class="cell"><img src="../Mockups/ex-access-liberar-notif-iphone.png"><div class="cap">intro · Ativar acesso / Agora não</div></div><div class="cell"><img src="../Mockups/ex-access-ativando-notif-iphone.png"><div class="cap">ativando · spinner + progresso</div></div><div class="cell"><img src="../Mockups/ex-access-ativado-notif-iphone.png"><div class="cap">sucesso · auto-dismiss 3,2 s</div></div><div class="cell"><img src="../Mockups/ex-access-falha-notif-iphone.png"><div class="cap">falha · ROTA ALTERNATIVA + Continuar</div></div><div class="cell"><img src="../Mockups/ex-modal-injetado-notif-iphone.png"><div class="cap">função · mira + selo check</div></div><div class="cell"><img src="../Mockups/ex-modal-desativado-notif-iphone.png"><div class="cap">restore · antena + ORIGINAL RESTAURADO</div></div></div>
+  <div class="foot"><span>task-77 · EXNotificationBanner (topo, 366 pt, raio 24) · EXAccessViewController + EXSuccessModal refeitos como notificação</span><span>EXTERNAL IOS 1.2.6 · preview estático</span></div>
+</div></body></html>

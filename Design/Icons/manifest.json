@@ -1,0 +1,118 @@
+{
+  "version": 3,
+  "theme": "EXTERNAL IOS",
+  "task": "task-73 (revisão 2 — feedback do usuário)",
+  "art": "SOMENTE HS: mira minimalista (anel + 4 ticks + ponto) · HS + ANTENA: antena de transmissão (torre + ondas), sem mira",
+  "viewBox": 24,
+  "pngLogicalSize": 64,
+  "groups": [
+    {
+      "id": "hs",
+      "label": "SOMENTE HS",
+      "icon": "crosshair"
+    },
+    {
+      "id": "hs_antena",
+      "label": "HS + ANTENA",
+      "icon": "antenna"
+    }
+  ],
+  "functions": [
+    {
+      "id": "ext_hs_alto",
+      "name": "HS ALTO",
+      "description": "Mira de cabeça precisa para tiros à distância.",
+      "group": "hs",
+      "glyph": "crosshair",
+      "antenna": false,
+      "svg": "svg/ext_hs_alto.svg",
+      "png": "ext_hs_alto.png",
+      "png2x": "ext_hs_alto@2x.png",
+      "png3x": "ext_hs_alto@3x.png"
+    },
+    {
+      "id": "ext_hs_alto_antena",
+      "name": "HS ALTO + ANTENA",
+      "description": "Mira de cabeça com antena de rastreamento.",
+      "group": "hs_antena",
+      "glyph": "antenna",
+      "antenna": true,
+      "svg": "svg/ext_hs_alto_antena.svg",
+      "png": "ext_hs_alto_antena.png",
+      "png2x": "ext_hs_alto_antena@2x.png",
+      "png3x": "ext_hs_alto_antena@3x.png"
+    },
+    {
+      "id": "ext_hs_pescoco",
+      "name": "HS PESCOÇO",
+      "description": "Mira de pescoço para confrontos próximos.",
+      "group": "hs",
+      "glyph": "crosshair",
+      "antenna": false,
+      "svg": "svg/ext_hs_pescoco.svg",
+      "png": "ext_hs_pescoco.png",
+      "png2x": "ext_hs_pescoco@2x.png",
+      "png3x": "ext_hs_pescoco@3x.png"
+    },
+    {
+      "id": "ext_hs_pescoco_antena",
+      "name": "HS PESCOÇO + ANTENA",
+      "description": "Mira de pescoço com antena de rastreamento.",
+      "group": "hs_antena",
+      "glyph": "antenna",
+      "antenna": true,
+      "svg": "svg/ext_hs_pescoco_antena.svg",
+      "png": "ext_hs_pescoco_antena.png",
+      "png2x": "ext_hs_pescoco_antena@2x.png",
+      "png3x": "ext_hs_pescoco_antena@3x.png"
+    },
+    {
+      "id": "ext_hs_peito",
+      "name": "HS PEITO",
+      "description": "Mira de peito para combate corpo a corpo.",
+      "group": "hs",
+      "glyph": "crosshair",
+      "antenna": false,
+      "svg": "svg/ext_hs_peito.svg",
+      "png": "ext_hs_peito.png",
+      "png2x": "ext_hs_peito@2x.png",
+      "png3x": "ext_hs_peito@3x.png"
+    },
+    {
+      "id": "ext_hs_peito_antena",
+      "name": "HS PEITO + ANTENA",
+      "description": "Mira de peito com antena de rastreamento.",
+      "group": "hs_antena",
+      "glyph": "antenna",
+      "antenna": true,
+      "svg": "svg/ext_hs_peito_antena.svg",
+      "png": "ext_hs_peito_antena.png",
+      "png2x": "ext_hs_peito_antena@2x.png",
+      "png3x": "ext_hs_peito_antena@3x.png"
+    },
+    {
+      "id": "ext_bala_magica",
+      "name": "BALA MÁGICA",
+      "description": "Mira mágica com rastreamento em estrela.",
+      "group": "hs",
+      "glyph": "crosshair",
+      "antenna": false,
+      "svg": "svg/ext_bala_magica.svg",
+      "png": "ext_bala_magica.png",
+      "png2x": "ext_bala_magica@2x.png",
+      "png3x": "ext_bala_magica@3x.png"
+    },
+    {
+      "id": "ext_bala_magica_antena",
+      "name": "BALA MÁGICA + ANTENA",
+      "description": "Bala mágica com antena de rastreamento.",
+      "group": "hs_antena",
+      "glyph": "antenna",
+      "antenna": true,
+      "svg": "svg/ext_bala_magica_antena.svg",
+      "png": "ext_bala_magica_antena.png",
+      "png2x": "ext_bala_magica_antena@2x.png",
+      "png3x": "ext_bala_magica_antena@3x.png"
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+name: Smoke EXTERNAL IOS (iOS Simulator)
+
+# HOTFIX / diagnostico: compila o app para o iOS Simulator (sem assinatura/entitlements
+# de device), instala, abre e captura screenshots + logs + crash reports.
+#
+# O que este workflow faz:
+#   1. build simulator (scripts/build_simulator.sh): WQ*.m + EX*.m + main.m +
+#      EXCrypto.swift (módulo EXCrypto, CryptoKit) com -sdk iphonesimulator,
+#      target <host>-apple-ios15.0-simulator; sem WQShortcuts/AppIntents
+#      metadata, sem entitlements de device, ad-hoc simulator; copia UIIcons;
+#   2. escolhe um iPhone simulator disponivel, apaga (estado limpo), boota;
+#   3. instala build/simulator/ExternalIOS.app, lanca sem credenciais -> Login;
+#   4. screenshots em 2, 5, 10, 20, 30 s; log stream + log show da app;
+#      launchctl/ps, crash logs do Simulator; tudo em build/simulator-smoke/;
+#   5. sobe o artifact external-ios-simulator-smoke-<run_number> (14 dias) e o
+#      resumo no job summary.
+#
+# NAO assina com certificado Apple, NAO usa segredos, NAO faz deploy/push.
+# O app roda sem key real (sem credenciais -> tela Login). Se o ios-core expuser
+# o modo mock (EX_DEBUG_MOCK), uma segunda passada pode ser adicionada para
+# Home/Conta; por ora o foco e' launch/Login/travamento/textos invisiveis.
+#
+# O arquivo fica em external-ios/.github/workflows/ no monorepo; o GitHub so
+# le workflows de .github/workflows/ na RAIZ do repositorio (no fork onde
+# external-ios/ e' a raiz, ja esta no lugar). O passo "Localizar fonte" aceita
+# build.sh na raiz ou em external-ios/.
+
+on:
+  workflow_dispatch:
+    inputs:
+      wait_seconds:
+        description: "Segundos da passada login (sem env; screenshots em 2,5,10,20,30s)"
+        type: string
+        default: "20"
+      mock_wait_seconds:
+        description: "Segundos de cada passada mock (login/home/account com EX_DEBUG_*)"
+        type: string
+        default: "8"
+      device:
+        description: "Nome ou UDID do iPhone simulator (vazio = iPhone 16 em iOS 18.x, se disponível)"
+        type: string
+        default: ""
+      sim_arch:
+        description: "Arquitetura do simulador (vazio = arquitetura do runner: arm64 no macos-15)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: external-ios-simulator-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator-smoke:
+    name: Simulator smoke (Login/launch + screenshots/logs)
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      EXTERNAL_SIM_WAIT: ${{ inputs.wait_seconds }}
+      EXTERNAL_SIM_MOCK_WAIT: ${{ inputs.mock_wait_seconds }}
+      EXTERNAL_SIM_DEVICE: ${{ inputs.device }}
+      EXTERNAL_SIM_ARCH: ${{ inputs.sim_arch }}
+      # runner é limpo a cada run; erase pode pendurar o CoreSimulator no CI
+      EXTERNAL_SIM_ERASE: "0"
+      # primeiro launch apos boot pode ficar preso no cold start do SpringBoard
+      EXTERNAL_SIM_LAUNCH_TIMEOUT: "120"
+      EXTERNAL_SIM_LAUNCH_RETRIES: "1"
+      # 4 estados visuais extras no mock (needsCarrier/alerta/needsKernel); 0 = só as 5 passadas base
+      EXTERNAL_SIM_STATE_PASSES: "1"
+      # task-38: Home rolada (home-bottom) + modais mock (EX_DEBUG_MODAL=injected|restored)
+      EXTERNAL_SIM_VISUAL_PASSES: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Localizar fonte do fork
+        id: src
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f "$GITHUB_WORKSPACE/build.sh" ]; then
+            src="$GITHUB_WORKSPACE"
+          elif [ -f "$GITHUB_WORKSPACE/external-ios/build.sh" ]; then
+            src="$GITHUB_WORKSPACE/external-ios"
+          else
+            echo "::error::build.sh nao encontrado na raiz nem em external-ios/"
+            exit 1
+          fi
+          echo "dir=$src" >> "$GITHUB_OUTPUT"
+          echo "APP_DIR=$src" >> "$GITHUB_ENV"
+          echo "Fonte: $src"
+          echo "commit=$(git -C "$src" rev-parse HEAD 2>/dev/null || echo unknown)" >> "$GITHUB_OUTPUT"
+
+      - name: Toolchain macOS/Xcode + Simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP_DIR"
+          echo "ref=$GITHUB_REF_NAME sha=$GITHUB_SHA"
+          echo "host_arch=$(uname -m)"
+          sw_vers
+          xcode-select -p
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-path
+          xcrun --sdk iphonesimulator --show-sdk-version
+          echo "--- runtimes ---"
+          xcrun simctl list runtimes
+          echo "--- primeiros devices disponiveis ---"
+          xcrun simctl list devices available | head -n 25
+
+      - name: Verificacao estatica do fork (fonte)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP_DIR"
+          python3 scripts/verify_external_ios.py
+
+      - name: Build do app para o iOS Simulator
+        shell: bash
+        run: |
+          set -o pipefail
+          cd "$APP_DIR"
+          mkdir -p build
+          bash scripts/build_simulator.sh 2>&1 | tee build/simulator-build.log
+
+      - name: Smoke no Simulator (boot, install, launch, screenshots, logs)
+        id: smoke
+        shell: bash
+        run: |
+          set -o pipefail
+          cd "$APP_DIR"
+          bash scripts/simulator_smoke.sh 2>&1 | tee build/smoke-driver.log
+
+      - name: Resumo do smoke (job summary)
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## EXTERNAL IOS — smoke no iOS Simulator"
+            echo ""
+            echo "- Workflow: \`${{ github.workflow }}\` / run \`${{ github.run_number }}\`"
+            echo "- Ref/commit: \`${GITHUB_REF_NAME}\` / \`${GITHUB_SHA}\`"
+            echo "- Runner: \`${{ runner.os }}\` / \`${{ runner.arch }}\`"
+            echo "- Build simulator: \`scripts/build_simulator.sh\` (sem device signing/entitlements)"
+            echo ""
+            if [ -f "$APP_DIR/build/simulator-smoke/summary.txt" ]; then
+              echo "### Resumo"
+              echo '```'
+              cat "$APP_DIR/build/simulator-smoke/summary.txt"
+              echo '```'
+              echo ""
+              echo "### Passadas"
+              echo "login (sem env), mock-login, mock-home, mock-account — screenshots em \`screenshots/<pass>/\` e logs em \`logs/<pass>/\`."
+              echo ""
+              echo "### Screenshots"
+              find "$APP_DIR/build/simulator-smoke/screenshots" -type f -name '*.png' -exec ls -lh {} + 2>/dev/null | sort | sed 's/^/    /' || true
+              echo ""
+              echo "### Artefatos"
+              echo "Baixe o artifact \`external-ios-simulator-smoke-${{ github.run_number }}\` (screenshots/{login,mock-login,mock-home,mock-account}/, logs/<pass>/, crash/, environment.txt, summary.txt)."
+            else
+              echo "Smoke nao gerou summary.txt — veja os logs dos passos anteriores e o artifact (se houver)."
+              if [ -f "$APP_DIR/build/simulator-build.log" ]; then
+                echo "### Fim do build log"
+                echo '```'
+                tail -n 40 "$APP_DIR/build/simulator-build.log"
+                echo '```'
+              fi
+              if [ -f "$APP_DIR/build/smoke-driver.log" ]; then
+                echo "### Fim do smoke log"
+                echo '```'
+                tail -n 40 "$APP_DIR/build/smoke-driver.log"
+                echo '```'
+              fi
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload artefatos do smoke (screenshots, logs, crash)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-ios-simulator-smoke-${{ github.run_number }}
+          path: |
+            ${{ env.APP_DIR }}/build/simulator-smoke/
+            ${{ env.APP_DIR }}/build/simulator-build.log
+            ${{ env.APP_DIR }}/build/smoke-driver.log
+          if-no-files-found: warn
+          retention-days: 14

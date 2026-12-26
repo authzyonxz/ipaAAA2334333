@@ -1,0 +1,35 @@
+{
+  "name": "EXTERNAL IOS",
+  "identifier": "com.proxyremote.externalios.source",
+  "subtitle": "EXTERNAL IOS — acesso por key",
+  "description": "Fonte AltStore/SideStore do EXTERNAL IOS (fork WQ Files, GPL-3.0). Substitua OWNER/REPO, downloadURL, iconURL e size antes de publicar.",
+  "iconURL": "https://raw.githubusercontent.com/OWNER/REPO/main/icons/AppIcon1024.png",
+  "website": "https://proxyios.online",
+  "tintColor": "#FFFFFF",
+  "featuredApps": [
+    "com.proxyremote.externalios"
+  ],
+  "apps": [
+    {
+      "name": "EXTERNAL IOS",
+      "bundleIdentifier": "com.proxyremote.externalios",
+      "developerName": "PROXY REMOTE",
+      "subtitle": "EXTERNAL IOS",
+      "localizedDescription": "EXTERNAL IOS: login por key do PROXY REMOTE, 8 funções de asset e injeção no Free Fire via motor WQ Files (hotd0g / worse_query).",
+      "iconURL": "https://raw.githubusercontent.com/OWNER/REPO/main/icons/AppIcon1024.png",
+      "tintColor": "#FFFFFF",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "buildVersion": "1",
+          "date": "2026-12-18",
+          "size": 0,
+          "downloadURL": "https://github.com/OWNER/REPO/releases/download/v1.0.0/EXTERNAL-IOS.ipa",
+          "localizedDescription": "Primeira versão do EXTERNAL IOS.",
+          "minOSVersion": "15.0"
+        }
+      ]
+    }
+  ]
+}

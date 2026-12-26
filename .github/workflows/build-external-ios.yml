@@ -1,0 +1,274 @@
+name: Build EXTERNAL IOS (unsigned / TrollStore)
+
+# Builda o fork EXTERNAL IOS em um runner macOS do GitHub Actions.
+#
+# IMPORTANTE:
+# - Este workflow gera artefatos AD-HOC (codesign -s -) sem certificado Apple:
+#   sao para AltStore/SideStore/FlekStore/Sideloadly re-assinarem, ou para o
+#   TrollStore instalar o .tipa com os entitlements embutidos. O workflow NAO
+#   assina com certificado de desenvolvedor nem usa segredos.
+# - O arquivo fica em external-ios/.github/workflows/ no monorepo. O GitHub so
+#   le workflows de .github/workflows/ na RAIZ do repositorio: no repositorio
+#   do fork (external-ios/ na raiz), ele ja esta no lugar. Num monorepo, copie
+#   para .github/workflows/build-external-ios.yml na raiz; o passo "Localizar
+#   fonte" aceita build.sh tanto na raiz quanto em external-ios/.
+# - Os testes antigos do WQ Files (tests/run_all_tests.sh) esperam os nomes
+#   WQFiles.app / WQFiles.ipa / cz.kolbi.wqfiles e sao do upstream; eles NAO
+#   sao o gate do EXTERNAL IOS. O build usa WQ_SKIP_PREFLIGHT=1 e o
+#   verificador estatico proprio (scripts/verify_external_ios.py).
+# - O build completo (compilar Objective-C/Swift, actool, AppIntents, codesign)
+#   so roda em macOS com Xcode; nao ha como executa-lo no Windows/Linux.
+# - O build.sh do fork (EXTERNAL_TROLLSTORE=1 por padrao) gera EXTERNAL-IOS.ipa
+#   e EXTERNAL-IOS-trollstore.tipa; EXTERNAL_TROLLSTORE=0 desliga o .tipa.
+#   WQ_SKIP_PREFLIGHT=1 e' aceito como no-op legado (o gate antigo do WQ nao
+#   roda por padrao). O override de saida e' EXTERNAL_FINAL_IPA.
+# - task-60 (1.2.3/19): depois do build padrao (MHA intacto) o workflow gera
+#   uma variante EXTRA para o hotd0g do iOS 27.3 (Signulous-like): bundle
+#   CFBundleIdentifier=sagittarius3983.giraffe7620, ad-hoc com
+#   entitlements-hotd0g.plist (App Group + Siri, sem application-identifier).
+#   O IPA/tipa padrao continuam exatamente iguais.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_trollstore:
+        description: "Gerar também EXTERNAL-IOS-trollstore.tipa (entitlements TrollStore)"
+        type: boolean
+        default: true
+      runner_label:
+        description: "Runner macOS (macos-26, macos-26-intel, macos-15, macos-15-intel)"
+        type: choice
+        default: "macos-26"
+        options:
+          - macos-26
+          - macos-26-intel
+          - macos-15
+          - macos-15-intel
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: external-ios-${{ github.ref }}-${{ inputs.runner_label || 'macos-26' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build macOS / Xcode (ad-hoc)
+    runs-on: ${{ inputs.runner_label || 'macos-26' }}
+    timeout-minutes: 45
+    env:
+      # Gate do WQ Files (testes antigos do upstream) nao e' o gate do fork.
+      WQ_SKIP_PREFLIGHT: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Localizar fonte do fork
+        id: src
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f "$GITHUB_WORKSPACE/build.sh" ]; then
+            src="$GITHUB_WORKSPACE"
+          elif [ -f "$GITHUB_WORKSPACE/external-ios/build.sh" ]; then
+            src="$GITHUB_WORKSPACE/external-ios"
+          else
+            echo "::error::build.sh nao encontrado na raiz nem em external-ios/"
+            exit 1
+          fi
+          echo "dir=$src" >> "$GITHUB_OUTPUT"
+          echo "APP_DIR=$src" >> "$GITHUB_ENV"
+          echo "Fonte: $src"
+
+      - name: Toolchain macOS/Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP_DIR"
+          xcode-select -p
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+          swiftc --version | head -n 2
+          python3 --version
+          command -v zip unzip plutil codesign xcrun
+          git rev-parse --short=7 HEAD 2>/dev/null || true
+
+      - name: Verificacao estatica do fork (fonte)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP_DIR"
+          python3 scripts/verify_external_ios.py
+
+      - name: Build EXTERNAL-IOS.ipa + EXTERNAL-IOS-trollstore.tipa (ad-hoc)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP_DIR"
+          export WQ_SKIP_PREFLIGHT=1
+          mkdir -p build/external-ios
+          rm -f build/external-ios/EXTERNAL-IOS.ipa build/external-ios/EXTERNAL-IOS-trollstore.tipa
+          # O build.sh do fork gera os dois por padrao (EXTERNAL_TROLLSTORE=1).
+          # O input build_trollstore=false desliga o .tipa (EXTERNAL_TROLLSTORE=0).
+          export EXTERNAL_TROLLSTORE=1
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.build_trollstore }}" = "false" ]; then
+            export EXTERNAL_TROLLSTORE=0
+          fi
+          bash build.sh
+          test -s EXTERNAL-IOS.ipa
+          mv EXTERNAL-IOS.ipa build/external-ios/EXTERNAL-IOS.ipa
+          if [ "$EXTERNAL_TROLLSTORE" = "1" ]; then
+            if [ ! -s EXTERNAL-IOS-trollstore.tipa ]; then
+              echo "::error::EXTERNAL_TROLLSTORE=1 mas EXTERNAL-IOS-trollstore.tipa nao foi gerado"
+              exit 1
+            fi
+            mv EXTERNAL-IOS-trollstore.tipa build/external-ios/EXTERNAL-IOS-trollstore.tipa
+          fi
+          ls -lh build/external-ios/
+
+      - name: Verificar IPAs (estrutura, Info.plist, Shortcuts, icones)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP_DIR"
+          args=(--ipa build/external-ios/EXTERNAL-IOS.ipa)
+          if [ -f build/external-ios/EXTERNAL-IOS-trollstore.tipa ]; then
+            args+=(--ipa build/external-ios/EXTERNAL-IOS-trollstore.tipa)
+          fi
+          python3 scripts/verify_external_ios.py "${args[@]}"
+
+      - name: Conferir assinatura ad-hoc e entitlements
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP_DIR"
+          check_ipa() {
+            local ipa="$1" label="$2" need_troll_id="$3"
+            local tmp app ents
+            tmp="$(mktemp -d)"
+            unzip -q "$ipa" -d "$tmp"
+            app="$tmp/Payload/ExternalIOS.app"
+            test -x "$app/ExternalIOS"
+            codesign --verify --deep --strict "$app"
+            ents="$(codesign -d --entitlements :- "$app" 2>/dev/null || true)"
+            echo "$ents" | grep -q "group.com.proxyremote.externalios" || {
+              echo "::error::$label: App Group group.com.proxyremote.externalios ausente na assinatura"
+              exit 1
+            }
+            if [ "$need_troll_id" = "1" ]; then
+              echo "$ents" | grep -q "EXTERNAL000.com.apple.mobile.MobileHouseArrest" || {
+                echo "::error::$label: application-identifier EXTERNAL000.com.apple.mobile.MobileHouseArrest ausente"
+                exit 1
+              }
+            else
+              if echo "$ents" | grep -q "application-identifier"; then
+                echo "::error::$label: IPA padrao nao deve levar application-identifier (use o .tipa no TrollStore)"
+                exit 1
+              fi
+            fi
+            echo "OK: $label (ad-hoc, App Group presente$( [ "$need_troll_id" = 1 ] && echo ', application-identifier TrollStore' || true ))"
+            rm -rf "$tmp"
+          }
+          check_ipa build/external-ios/EXTERNAL-IOS.ipa "EXTERNAL-IOS.ipa" 0
+          if [ -f build/external-ios/EXTERNAL-IOS-trollstore.tipa ]; then
+            check_ipa build/external-ios/EXTERNAL-IOS-trollstore.tipa "EXTERNAL-IOS-trollstore.tipa" 1
+          fi
+
+      - name: Gerar variante appid-sagittarius (iOS 27.3 hotd0g) sem tocar no IPA/tipa padrão
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$APP_DIR"
+          src="build/external-ios/EXTERNAL-IOS.ipa"
+          out="build/external-ios/EXTERNAL-IOS-1.2.6-appid-sagittarius.ipa"
+          test -s "$src"
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          unzip -q "$src" -d "$work"
+          app="$work/Payload/ExternalIOS.app"
+          test -d "$app"
+          test -x "$app/ExternalIOS"
+          # Variante hotd0g do caso iOS 27.3/24C69: o application-identifier do
+          # signer é dev.sagittarius3983.giraffe7620; o siriactionsd deriva
+          # WQSiriClientBundleID = sagittarius3983.giraffe7620 e exige um bundle
+          # instalado com esse ID. O IPA padrão (MHA) fica intacto.
+          /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier sagittarius3983.giraffe7620" "$app/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist" | grep -qx "sagittarius3983.giraffe7620"
+          # Re-assina ad-hoc com App Group + Siri (entitlements-hotd0g.plist; sem
+          # application-identifier -> o signing identifier vira o próprio bundle).
+          codesign --force --sign - --entitlements "$APP_DIR/entitlements-hotd0g.plist" "$app"
+          codesign --verify --deep --strict "$app"
+          codesign -dv --verbose=2 "$app" 2>&1 | grep -q "Identifier=sagittarius3983.giraffe7620" || {
+            echo "::error::variante appid: signing identifier nao e sagittarius3983.giraffe7620"
+            exit 1
+          }
+          ents="$(codesign -d --entitlements :- "$app" 2>/dev/null || true)"
+          echo "$ents" | grep -q "group.com.proxyremote.externalios" || {
+            echo "::error::variante appid: App Group ausente"
+            exit 1
+          }
+          echo "$ents" | grep -q "com.apple.developer.siri" || {
+            echo "::error::variante appid: entitlement Siri ausente"
+            exit 1
+          }
+          if echo "$ents" | grep -q "application-identifier"; then
+            echo "::error::variante appid: nao deve levar application-identifier (use o signing identifier / bundle)"
+            exit 1
+          fi
+          rm -f "$out"
+          (cd "$work" && zip -qry "$APP_DIR/$out" Payload)
+          unzip -tqq "$out"
+          test -s "$out"
+          ls -lh "$out"
+          echo "Variante gerada: $(basename "$out") (bundle sagittarius3983.giraffe7620; IPA/tipa padrao intactos)"
+
+      - name: Resumo do build
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## EXTERNAL IOS — build macOS"
+            echo ""
+            echo "- Workflow: \`${{ github.workflow }}\` / run \`${{ github.run_number }}\`"
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Runner: \`${{ runner.os }}\` / \`${{ runner.arch }}\`"
+            echo "- Artefatos: ad-hoc, sem certificado Apple; assinatura real e' externa."
+            echo ""
+            if [ -f "$APP_DIR/build/external-ios/EXTERNAL-IOS.ipa" ]; then
+              ls -lh "$APP_DIR/build/external-ios/" | sed 's/^/    /'
+            else
+              echo "Nenhum IPA gerado."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload EXTERNAL-IOS.ipa (nao assinado/ad-hoc)
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-ios-ipa-${{ github.run_number }}
+          path: ${{ env.APP_DIR }}/build/external-ios/EXTERNAL-IOS.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload EXTERNAL-IOS-trollstore.tipa
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_trollstore }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-ios-trollstore-tipa-${{ github.run_number }}
+          path: ${{ env.APP_DIR }}/build/external-ios/EXTERNAL-IOS-trollstore.tipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload EXTERNAL-IOS-1.2.6-appid-sagittarius.ipa (variante hotd0g iOS 27.3)
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-ios-appid-sagittarius-ipa-${{ github.run_number }}
+          path: ${{ env.APP_DIR }}/build/external-ios/EXTERNAL-IOS-1.2.6-appid-sagittarius.ipa
+          if-no-files-found: error
+          retention-days: 14

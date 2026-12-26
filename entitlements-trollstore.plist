@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- EXTERNAL IOS TrollStore build only (EXTERNAL-IOS-trollstore.tipa, signed
+	     with entitlements-trollstore.plist). TrollStore keeps the IPA's own
+	     entitlements; on iOS 16 siriactionsd (hotd0g) refuses a caller without
+	     application-identifier. Signers with a profile use entitlements.plist
+	     or entitlements-hotd0g.plist instead. -->
+	<key>application-identifier</key>
+	<string>EXTERNAL000.com.apple.mobile.MobileHouseArrest</string>
+	<key>com.apple.security.application-groups</key>
+	<array><string>group.com.proxyremote.externalios</string></array>
+	<!-- hotd0g/Siri Shortcuts (siriactionsd): WQ Files upstream says the
+	     entitlement was needed on iOS 16/17 and is not required on 27.0.1;
+	     iOS 18.2.1 is untested upstream, so the .tipa carries it too (it is a
+	     standard boolean entitlement, harmless on newer systems). -->
+	<key>com.apple.developer.siri</key>
+	<true/>
+	<!-- task-49 / 1.2.0: Personal VPN (NEVPNManager, IKEv2) for the BYPASS tab.
+	     TrollStore keeps the IPA's own entitlements; the bare-neck .tipa is the
+	     supported device path for "Conectar" (the default/hotd0g plists are
+	     signed with third-party profiles that do not grant Personal VPN, so
+	     they are intentionally left without this key — the app shows the
+	     NEVPNManager error inline instead of crashing). -->
+	<key>com.apple.developer.networking.vpn.api</key>
+	<array>
+		<string>allow-vpn</string>
+	</array>
+</dict>
+</plist>
