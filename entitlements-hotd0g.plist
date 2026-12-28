@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- EXTERNAL IOS signed with a Siri-enabled profile (hotd0g).
+	     On iOS 18/27 hotd0g also needs a folder chosen in "No Meu iPhone"
+	     (the in-app "Configurar acesso" picker saves the FileProvider carrier). -->
+	<key>com.apple.security.application-groups</key>
+	<array><string>group.com.proxyremote.externalios</string></array>
+	<key>com.apple.developer.siri</key>
+	<true/>
+</dict>
+</plist>

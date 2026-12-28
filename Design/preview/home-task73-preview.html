@@ -1,0 +1,227 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<title>EXTERNAL IOS — Início task-73</title>
+<style>
+  :root { --fg:#fff; --sec:rgba(255,255,255,.68); --ter:rgba(255,255,255,.52); --line:rgba(255,255,255,.12); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:#050505; color:var(--fg); font-family:"Segoe UI",-apple-system,system-ui,sans-serif; }
+  .wrap { width:1400px; padding:30px 34px 26px; }
+  .head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:20px; }
+  .kicker { font-size:11px; letter-spacing:2.2px; color:var(--ter); text-transform:uppercase; margin-bottom:6px; }
+  .title { font-size:24px; font-weight:700; letter-spacing:5.5px; }
+  .meta { font-family:ui-monospace,Consolas,monospace; font-size:11px; color:var(--ter); text-align:right; line-height:1.7; }
+  .row { display:flex; gap:22px; align-items:flex-start; }
+  .flabel { display:flex; justify-content:space-between; gap:10px; font-size:11px; color:var(--ter); margin:0 2px 8px; letter-spacing:.3px; white-space:nowrap; }
+  .flabel b { color:#fff; font-size:12px; letter-spacing:.4px; }
+  .phone { width:390px; background:radial-gradient(120% 80% at 50% 0%, #0c0c0c 0%, #050505 55%, #020202 100%); border:1px solid rgba(255,255,255,.10); border-radius:38px; padding:20px 16px 0; overflow:hidden; box-shadow:0 30px 80px -40px rgba(255,255,255,.18); }
+  .topbar { height:44px; display:flex; align-items:center; gap:8px; }
+  .word { font-size:15px; font-weight:700; letter-spacing:3.2px; white-space:nowrap; }
+  .sp { flex:1; }
+  .pill { height:26px; display:flex; align-items:center; gap:6px; border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:0 10px; font-size:10.5px; font-weight:700; letter-spacing:1.2px; }
+  .pdot { width:6px; height:6px; border-radius:50%; background:#fff; }
+  .refresh { width:32px; height:32px; display:grid; place-items:center; border-radius:50%; border:1px solid rgba(255,255,255,.12); }
+  .eyebrow { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:11px; font-weight:600; letter-spacing:2.1px; color:rgba(255,255,255,.52); }
+  .eyebrow i { flex:1; height:1px; background:rgba(255,255,255,.10); }
+  h1 { margin:8px 0 8px; font-size:31px; line-height:1.12; font-weight:700; letter-spacing:-.4px; }
+  .hint { display:flex; align-items:center; gap:5px; font-size:12.5px; color:rgba(255,255,255,.52); margin-bottom:14px; }
+  .seg { position:relative; height:48px; display:flex; padding:4px; border-radius:24px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.16); }
+  .seg .ind { position:absolute; top:4px; bottom:4px; width:calc(50% - 6px); border-radius:20px; background:#fff; box-shadow:0 3px 7px rgba(0,0,0,.28); }
+  .segbtn { flex:1; position:relative; z-index:1; display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:600; letter-spacing:.9px; color:rgba(255,255,255,.68); }
+  .segbtn.sel { color:#050505; }
+  .adot { position:absolute; width:6px; height:6px; border-radius:50%; background:#fff; }
+  .segbtn.sel .adot { background:#050505; }
+  .cards { display:flex; flex-direction:column; gap:12px; margin-top:14px; }
+  .card { position:relative; display:flex; gap:14px; padding:16px; border-radius:22px; border:1px solid rgba(255,255,255,.10); background:radial-gradient(120% 130% at 0% 0%, rgba(255,255,255,.05), transparent 55%), linear-gradient(180deg, rgba(20,20,20,.94), rgba(10,10,10,.96)); }
+  .card.active { border-color:rgba(255,255,255,.55); box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 22px 50px -32px rgba(255,255,255,.4); }
+  .tile { width:52px; height:52px; flex:none; border-radius:16px; border:1px solid rgba(255,255,255,.16); background:radial-gradient(circle at 36% 28%, rgba(255,255,255,.17), rgba(255,255,255,.03) 62%); display:grid; place-items:center; }
+  .card.active .tile { border-color:rgba(255,255,255,.5); background:radial-gradient(circle at 36% 28%, rgba(255,255,255,.26), rgba(255,255,255,.05) 62%); }
+  .txt { flex:1; min-width:0; padding-right:60px; }
+  .name { font-size:17.5px; line-height:1.24; font-weight:600; letter-spacing:.1px; }
+  .state { display:flex; align-items:center; gap:8px; margin-top:10px; }
+  .badge { display:inline-flex; align-items:center; gap:5px; height:20px; padding:0 8px; border-radius:999px; border:1px solid rgba(255,255,255,.22); font-size:9.5px; font-weight:700; letter-spacing:1px; }
+  .badge.solid { background:#fff; color:#050505; border-color:#fff; }
+  .dot { width:5px; height:5px; border-radius:50%; background:currentColor; }
+  .note { font-size:10.5px; color:rgba(255,255,255,.52); }
+  .sw { position:absolute; right:12px; top:50%; transform:translateY(-50%); width:52px; height:32px; border-radius:16px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); }
+  .sw:after { content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; }
+  .sw.on { background:#fff; }
+  .sw.on:after { left:23px; background:#050505; }
+  .notice { display:flex; align-items:center; gap:10px; margin-top:12px; padding:10px 12px; border-radius:16px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); }
+  .nic { width:32px; height:32px; flex:none; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10); }
+  .ndot { width:7px; height:7px; border-radius:50%; background:#fff; }
+  .ntxt { flex:1; min-width:0; }
+  .ntitle { font-size:12.5px; font-weight:600; }
+  .nmsg { font-size:11.5px; color:rgba(255,255,255,.52); margin-top:2px; line-height:1.3; }
+  .naction { flex:none; font-size:11px; font-weight:700; letter-spacing:.6px; padding:8px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.22); color:#fff; }
+  .trust { display:flex; gap:5px; justify-content:center; align-items:flex-start; text-align:center; font-size:11.5px; line-height:1.3; color:rgba(255,255,255,.52); margin:16px 4px 10px; }
+  .tabbar { height:64px; margin:0 -16px; border-top:1px solid rgba(255,255,255,.08); background:rgba(8,8,8,.94); display:flex; align-items:center; justify-content:center; gap:4px; border-radius:0 0 38px 38px; }
+  .tab { width:106px; height:44px; border-radius:22px; display:flex; align-items:center; justify-content:center; gap:5px; font-size:10.5px; font-weight:600; letter-spacing:.4px; color:rgba(255,255,255,.5); }
+  .tab.sel { background:#fff; color:#050505; }
+  .foot { display:flex; justify-content:space-between; margin-top:20px; font-size:11px; color:rgba(255,255,255,.46); font-family:ui-monospace,Consolas,monospace; }
+</style></head><body><div class="wrap">
+  <div class="head"><div><div class="kicker">EXTERNAL IOS · Início · task-73</div><div class="title">SOMENTE HS × HS + ANTENA</div></div>
+  <div class="meta">mesma aba Início · separador inline · sem nova aba<br>SOMENTE HS: mira minimalista · HS + ANTENA: antena de transmissão (sem mira)<br>cards sem descrição (só nome + estado) · mock estático 390 px · P&B</div></div>
+  <div class="row"><section class="frame">
+      <div class="flabel"><b>A · SOMENTE HS (default)</b><span>mira minimalista · HS ALTO ativa</span></div>
+      <div class="phone">
+        <div class="topbar">
+          <div class="word">EXTERNAL IOS</div><div class="sp"></div>
+          <div class="pill"><i class="pdot"></i>ATIVA</div>
+          <div class="refresh"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></div>
+        </div>
+        <div class="eyebrow"><span>FUNÇÕES EXTERNAS</span><i></i></div>
+        <h1>Escolha sua função</h1>
+        <div class="hint"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="rgba(255,255,255,.52)" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Feche o Free Fire antes de ativar.</div>
+        <div class="seg"><div class="ind" style="left:4px;"></div>
+          <div class="segbtn sel">SOMENTE HS<i class="adot" style="left:calc(50% + 43px);top:50%;transform:translateY(-50%)"></i></div>
+          <div class="segbtn">HS + ANTENA</div>
+        </div>
+        
+        <div class="cards"><article class="card active">
+      <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.8"/><circle cx="12" cy="12" r="1.5" fill="#FFFFFF" stroke="none"/><path d="M12 1.1v3.4M12 19.5v3.4M1.1 12h3.4M19.5 12h3.4"/></svg>
+</div>
+      <div class="txt">
+        <div class="name">HS ALTO</div>
+        <div class="state"><span class="badge solid"><i class="dot"></i>ATIVA</span><span class="note">Injetada</span></div>
+      </div>
+      <span class="sw on"></span>
+    </article><article class="card">
+      <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.8"/><circle cx="12" cy="12" r="1.5" fill="#FFFFFF" stroke="none"/><path d="M12 1.1v3.4M12 19.5v3.4M1.1 12h3.4M19.5 12h3.4"/></svg>
+</div>
+      <div class="txt">
+        <div class="name">HS PESCOÇO</div>
+        <div class="state"><span class="badge"><i class="dot"></i>DISPONÍVEL</span></div>
+      </div>
+      <span class="sw"></span>
+    </article><article class="card">
+      <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.8"/><circle cx="12" cy="12" r="1.5" fill="#FFFFFF" stroke="none"/><path d="M12 1.1v3.4M12 19.5v3.4M1.1 12h3.4M19.5 12h3.4"/></svg>
+</div>
+      <div class="txt">
+        <div class="name">HS PEITO</div>
+        <div class="state"><span class="badge"><i class="dot"></i>DISPONÍVEL</span></div>
+      </div>
+      <span class="sw"></span>
+    </article><article class="card">
+      <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.8"/><circle cx="12" cy="12" r="1.5" fill="#FFFFFF" stroke="none"/><path d="M12 1.1v3.4M12 19.5v3.4M1.1 12h3.4M19.5 12h3.4"/></svg>
+</div>
+      <div class="txt">
+        <div class="name">BALA MÁGICA</div>
+        <div class="state"><span class="badge"><i class="dot"></i>DISPONÍVEL</span></div>
+      </div>
+      <span class="sw"></span>
+    </article></div>
+        <div class="trust"><svg viewBox="0 0 24 24" width="11" height="11" fill="#fff" opacity=".52"><path d="M12 2a4 4 0 0 0-4 4v3H7a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-1V6a4 4 0 0 0-4-4Zm-2 7V6a2 2 0 1 1 4 0v3h-4Z"/></svg>O arquivo original do Free Fire é preservado e restaurado ao desativar.</div>
+        <div class="tabbar"><div class="tab sel">⌂ <span>Início</span></div><div class="tab">◷ <span>BYPASS</span></div><div class="tab">◯ <span>Conta</span></div></div>
+      </div>
+    </section><section class="frame">
+      <div class="flabel"><b>B · HS + ANTENA</b><span>antena (sem mira) · HS ALTO + ANTENA ativa</span></div>
+      <div class="phone">
+        <div class="topbar">
+          <div class="word">EXTERNAL IOS</div><div class="sp"></div>
+          <div class="pill"><i class="pdot"></i>ATIVA</div>
+          <div class="refresh"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></div>
+        </div>
+        <div class="eyebrow"><span>FUNÇÕES EXTERNAS</span><i></i></div>
+        <h1>Escolha sua função</h1>
+        <div class="hint"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="rgba(255,255,255,.52)" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Feche o Free Fire antes de ativar.</div>
+        <div class="seg"><div class="ind" style="left:calc(50% + 2px);"></div>
+          <div class="segbtn">SOMENTE HS</div>
+          <div class="segbtn sel">HS + ANTENA<i class="adot" style="left:calc(50% + 60px);top:50%;transform:translateY(-50%)"></i></div>
+        </div>
+        
+        <div class="cards"><article class="card active">
+      <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2V7.4"/><path d="M12 19.2L8.5 22.2M12 19.2L15.5 22.2"/><path d="M9.3 20.8H14.7"/><circle cx="12" cy="6.4" r="1.35" fill="#FFFFFF" stroke="none"/><path d="M14.95 3.55a4.1 4.1 0 0 1 0 5.70M9.05 3.55a4.1 4.1 0 0 0 0 5.70"/><path d="M17.32 1.26a7.4 7.4 0 0 1 0 10.28M6.68 1.26a7.4 7.4 0 0 0 0 10.28"/></svg>
+</div>
+      <div class="txt">
+        <div class="name">HS ALTO + ANTENA</div>
+        <div class="state"><span class="badge solid"><i class="dot"></i>ATIVA</span><span class="note">Injetada</span></div>
+      </div>
+      <span class="sw on"></span>
+    </article><article class="card">
+      <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2V7.4"/><path d="M12 19.2L8.5 22.2M12 19.2L15.5 22.2"/><path d="M9.3 20.8H14.7"/><circle cx="12" cy="6.4" r="1.35" fill="#FFFFFF" stroke="none"/><path d="M14.95 3.55a4.1 4.1 0 0 1 0 5.70M9.05 3.55a4.1 4.1 0 0 0 0 5.70"/><path d="M17.32 1.26a7.4 7.4 0 0 1 0 10.28M6.68 1.26a7.4 7.4 0 0 0 0 10.28"/></svg>
+</div>
+      <div class="txt">
+        <div class="name">HS PESCOÇO + ANTENA</div>
+        <div class="state"><span class="badge"><i class="dot"></i>DISPONÍVEL</span></div>
+      </div>
+      <span class="sw"></span>
+    </article><article class="card">
+      <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2V7.4"/><path d="M12 19.2L8.5 22.2M12 19.2L15.5 22.2"/><path d="M9.3 20.8H14.7"/><circle cx="12" cy="6.4" r="1.35" fill="#FFFFFF" stroke="none"/><path d="M14.95 3.55a4.1 4.1 0 0 1 0 5.70M9.05 3.55a4.1 4.1 0 0 0 0 5.70"/><path d="M17.32 1.26a7.4 7.4 0 0 1 0 10.28M6.68 1.26a7.4 7.4 0 0 0 0 10.28"/></svg>
+</div>
+      <div class="txt">
+        <div class="name">HS PEITO + ANTENA</div>
+        <div class="state"><span class="badge"><i class="dot"></i>DISPONÍVEL</span></div>
+      </div>
+      <span class="sw"></span>
+    </article><article class="card">
+      <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2V7.4"/><path d="M12 19.2L8.5 22.2M12 19.2L15.5 22.2"/><path d="M9.3 20.8H14.7"/><circle cx="12" cy="6.4" r="1.35" fill="#FFFFFF" stroke="none"/><path d="M14.95 3.55a4.1 4.1 0 0 1 0 5.70M9.05 3.55a4.1 4.1 0 0 0 0 5.70"/><path d="M17.32 1.26a7.4 7.4 0 0 1 0 10.28M6.68 1.26a7.4 7.4 0 0 0 0 10.28"/></svg>
+</div>
+      <div class="txt">
+        <div class="name">BALA MÁGICA + ANTENA</div>
+        <div class="state"><span class="badge"><i class="dot"></i>DISPONÍVEL</span></div>
+      </div>
+      <span class="sw"></span>
+    </article></div>
+        <div class="trust"><svg viewBox="0 0 24 24" width="11" height="11" fill="#fff" opacity=".52"><path d="M12 2a4 4 0 0 0-4 4v3H7a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-1V6a4 4 0 0 0-4-4Zm-2 7V6a2 2 0 1 1 4 0v3h-4Z"/></svg>O arquivo original do Free Fire é preservado e restaurado ao desativar.</div>
+        <div class="tabbar"><div class="tab sel">⌂ <span>Início</span></div><div class="tab">◷ <span>BYPASS</span></div><div class="tab">◯ <span>Conta</span></div></div>
+      </div>
+    </section><section class="frame">
+      <div class="flabel"><b>C · ativa no outro grupo</b><span>HS + ANTENA visível · ativa em SOMENTE HS</span></div>
+      <div class="phone">
+        <div class="topbar">
+          <div class="word">EXTERNAL IOS</div><div class="sp"></div>
+          <div class="pill"><i class="pdot"></i>ATIVA</div>
+          <div class="refresh"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></div>
+        </div>
+        <div class="eyebrow"><span>FUNÇÕES EXTERNAS</span><i></i></div>
+        <h1>Escolha sua função</h1>
+        <div class="hint"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="rgba(255,255,255,.52)" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Feche o Free Fire antes de ativar.</div>
+        <div class="seg"><div class="ind" style="left:calc(50% + 2px);"></div>
+          <div class="segbtn">SOMENTE HS<i class="adot" style="left:calc(50% + 43px);top:50%;transform:translateY(-50%)"></i></div>
+          <div class="segbtn sel">HS + ANTENA</div>
+        </div>
+        <div class="notice">
+          <div class="nic"><i class="ndot"></i></div>
+          <div class="ntxt"><div class="ntitle">Função ativa em SOMENTE HS</div>
+          <div class="nmsg">HS ALTO está ativa. Toque para ver esse grupo.</div></div>
+          <div class="naction">Ver grupo</div>
+        </div>
+        <div class="cards"><article class="card">
+      <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2V7.4"/><path d="M12 19.2L8.5 22.2M12 19.2L15.5 22.2"/><path d="M9.3 20.8H14.7"/><circle cx="12" cy="6.4" r="1.35" fill="#FFFFFF" stroke="none"/><path d="M14.95 3.55a4.1 4.1 0 0 1 0 5.70M9.05 3.55a4.1 4.1 0 0 0 0 5.70"/><path d="M17.32 1.26a7.4 7.4 0 0 1 0 10.28M6.68 1.26a7.4 7.4 0 0 0 0 10.28"/></svg>
+</div>
+      <div class="txt">
+        <div class="name">HS ALTO + ANTENA</div>
+        <div class="state"><span class="badge"><i class="dot"></i>DISPONÍVEL</span></div>
+      </div>
+      <span class="sw"></span>
+    </article><article class="card">
+      <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2V7.4"/><path d="M12 19.2L8.5 22.2M12 19.2L15.5 22.2"/><path d="M9.3 20.8H14.7"/><circle cx="12" cy="6.4" r="1.35" fill="#FFFFFF" stroke="none"/><path d="M14.95 3.55a4.1 4.1 0 0 1 0 5.70M9.05 3.55a4.1 4.1 0 0 0 0 5.70"/><path d="M17.32 1.26a7.4 7.4 0 0 1 0 10.28M6.68 1.26a7.4 7.4 0 0 0 0 10.28"/></svg>
+</div>
+      <div class="txt">
+        <div class="name">HS PESCOÇO + ANTENA</div>
+        <div class="state"><span class="badge"><i class="dot"></i>DISPONÍVEL</span></div>
+      </div>
+      <span class="sw"></span>
+    </article><article class="card">
+      <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2V7.4"/><path d="M12 19.2L8.5 22.2M12 19.2L15.5 22.2"/><path d="M9.3 20.8H14.7"/><circle cx="12" cy="6.4" r="1.35" fill="#FFFFFF" stroke="none"/><path d="M14.95 3.55a4.1 4.1 0 0 1 0 5.70M9.05 3.55a4.1 4.1 0 0 0 0 5.70"/><path d="M17.32 1.26a7.4 7.4 0 0 1 0 10.28M6.68 1.26a7.4 7.4 0 0 0 0 10.28"/></svg>
+</div>
+      <div class="txt">
+        <div class="name">HS PEITO + ANTENA</div>
+        <div class="state"><span class="badge"><i class="dot"></i>DISPONÍVEL</span></div>
+      </div>
+      <span class="sw"></span>
+    </article><article class="card">
+      <div class="tile"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2V7.4"/><path d="M12 19.2L8.5 22.2M12 19.2L15.5 22.2"/><path d="M9.3 20.8H14.7"/><circle cx="12" cy="6.4" r="1.35" fill="#FFFFFF" stroke="none"/><path d="M14.95 3.55a4.1 4.1 0 0 1 0 5.70M9.05 3.55a4.1 4.1 0 0 0 0 5.70"/><path d="M17.32 1.26a7.4 7.4 0 0 1 0 10.28M6.68 1.26a7.4 7.4 0 0 0 0 10.28"/></svg>
+</div>
+      <div class="txt">
+        <div class="name">BALA MÁGICA + ANTENA</div>
+        <div class="state"><span class="badge"><i class="dot"></i>DISPONÍVEL</span></div>
+      </div>
+      <span class="sw"></span>
+    </article></div>
+        <div class="trust"><svg viewBox="0 0 24 24" width="11" height="11" fill="#fff" opacity=".52"><path d="M12 2a4 4 0 0 0-4 4v3H7a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-1V6a4 4 0 0 0-4-4Zm-2 7V6a2 2 0 1 1 4 0v3h-4Z"/></svg>O arquivo original do Free Fire é preservado e restaurado ao desativar.</div>
+        <div class="tabbar"><div class="tab sel">⌂ <span>Início</span></div><div class="tab">◷ <span>BYPASS</span></div><div class="tab">◯ <span>Conta</span></div></div>
+      </div>
+    </section></div>
+  <div class="foot"><span>Pílula do segmento desliza (mola 0,32 s) · cards entram em fade+slide (0,30 s, cascata 0,035 s) · “Ver grupo” troca e rola até a ativa · sem descrição nos cards</span>
+  <span>EXTERNAL IOS 1.2.4 (20) · task-73</span></div>
+</div></body></html>

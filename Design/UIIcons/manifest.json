@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "theme": "EXTERNAL IOS",
+  "purpose": "fallback vetorial para SF Symbols",
+  "viewBox": 24,
+  "icons": [
+    {
+      "name": "refresh",
+      "sf": [
+        "arrow.clockwise"
+      ],
+      "svg": "svg/refresh.svg",
+      "png": "refresh.png"
+    },
+    {
+      "name": "restore",
+      "sf": [
+        "arrow.counterclockwise",
+        "arrow.uturn.backward"
+      ],
+      "svg": "svg/restore.svg",
+      "png": "restore.png"
+    },
+    {
+      "name": "arrow_right",
+      "sf": [
+        "arrow.right"
+      ],
+      "svg": "svg/arrow_right.svg",
+      "png": "arrow_right.png"
+    },
+    {
+      "name": "check",
+      "sf": [
+        "checkmark"
+      ],
+      "svg": "svg/check.svg",
+      "png": "check.png"
+    },
+    {
+      "name": "shield_check",
+      "sf": [
+        "checkmark.shield",
+        "checkmark.shield.fill"
+      ],
+      "svg": "svg/shield_check.svg",
+      "png": "shield_check.png"
+    },
+    {
+      "name": "chevron_right",
+      "sf": [
+        "chevron.right"
+      ],
+      "svg": "svg/chevron_right.svg",
+      "png": "chevron_right.png"
+    },
+    {
+      "name": "dot",
+      "sf": [
+        "circle.fill",
+        "dot.fill"
+      ],
+      "svg": "svg/dot.svg",
+      "png": "dot.png"
+    },
+    {
+      "name": "copy",
+      "sf": [
+        "doc.on.doc"
+      ],
+      "svg": "svg/copy.svg",
+      "png": "copy.png"
+    },
+    {
+      "name": "alert",
+      "sf": [
+        "exclamationmark.triangle",
+        "exclamationmark.triangle.fill"
+      ],
+      "svg": "svg/alert.svg",
+      "png": "alert.png"
+    },
+    {
+      "name": "home",
+      "sf": [
+        "house",
+        "house.fill"
+      ],
+      "svg": "svg/home.svg",
+      "png": "home.png"
+    },
+    {
+      "name": "key",
+      "sf": [
+        "key",
+        "key.fill"
+      ],
+      "svg": "svg/key.svg",
+      "png": "key.png"
+    },
+    {
+      "name": "lock",
+      "sf": [
+        "lock",
+        "lock.fill"
+      ],
+      "svg": "svg/lock.svg",
+      "png": "lock.png"
+    },
+    {
+      "name": "user",
+      "sf": [
+        "person",
+        "person.fill"
+      ],
+      "svg": "svg/user.svg",
+      "png": "user.png"
+    },
+    {
+      "name": "power",
+      "sf": [
+        "power"
+      ],
+      "svg": "svg/power.svg",
+      "png": "power.png"
+    },
+    {
+      "name": "xmark",
+      "sf": [
+        "xmark"
+      ],
+      "svg": "svg/xmark.svg",
+      "png": "xmark.png"
+    },
+    {
+      "name": "spark",
+      "sf": [
+        "sparkles"
+      ],
+      "svg": "svg/spark.svg",
+      "png": "spark.png"
+    },
+    {
+      "name": "iphone",
+      "sf": [
+        "iphone"
+      ],
+      "svg": "svg/iphone.svg",
+      "png": "iphone.png"
+    },
+    {
+      "name": "clock",
+      "sf": [
+        "clock",
+        "clock.arrow.circlepath"
+      ],
+      "svg": "svg/clock.svg",
+      "png": "clock.png"
+    },
+    {
+      "name": "info",
+      "sf": [
+        "info.circle",
+        "info.circle.fill"
+      ],
+      "svg": "svg/info.svg",
+      "png": "info.png"
+    }
+  ],
+  "sfToFile": {
+    "arrow.clockwise": "refresh",
+    "arrow.counterclockwise": "restore",
+    "arrow.uturn.backward": "restore",
+    "arrow.right": "arrow_right",
+    "checkmark": "check",
+    "checkmark.shield": "shield_check",
+    "checkmark.shield.fill": "shield_check",
+    "chevron.right": "chevron_right",
+    "circle.fill": "dot",
+    "dot.fill": "dot",
+    "doc.on.doc": "copy",
+    "exclamationmark.triangle": "alert",
+    "exclamationmark.triangle.fill": "alert",
+    "house": "home",
+    "house.fill": "home",
+    "key": "key",
+    "key.fill": "key",
+    "lock": "lock",
+    "lock.fill": "lock",
+    "person": "user",
+    "person.fill": "user",
+    "power": "power",
+    "xmark": "xmark",
+    "sparkles": "spark",
+    "iphone": "iphone",
+    "clock": "clock",
+    "clock.arrow.circlepath": "clock",
+    "info.circle": "info",
+    "info.circle.fill": "info"
+  }
+}
